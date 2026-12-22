@@ -8,5 +8,5 @@ export * from './search.js';
 export * from './emoji.js';
 export * from './reactions.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const API_PREFIX = '/api/v1';
