@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Changed
 
 - **OpenCorpoChat is now OpenChat.** The repository moved to `github.com/CK42BB/open-chat` (the old address redirects). New names: environment variables `OCHAT_*`, the `ochat` command, the `ghcr.io/ck42bb/ochat` image, the `ochat_session` cookie, the `X-Suite-CSRF` / `X-Suite-Signature` / `X-Suite-Timestamp` headers, the `ochat-export` format, `ochat_` API tokens and `ochat.db`. **Nothing breaks on upgrade:** every old name still works (old variables are read with a start-up warning; old cookies, headers, tokens and database files are accepted; webhooks are signed under both header names; images are published under both names). See [Upgrading from OpenCorpoChat](docs/admin-guide.md#upgrading-from-opencorpochat).
@@ -64,5 +66,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - End-to-end tests (Playwright): setup, invites, realtime messaging, threads, unread badges, search and a two-person call.
 - Open-source governance: AGPL-3.0 license, NOTICE, Code of Conduct, contributing guide with DCO, security policy, CI with license allowlist, CodeQL and OpenSSF Scorecard.
 
-[Unreleased]: https://github.com/CK42BB/opencorpochat/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/CK42BB/opencorpochat/releases/tag/v0.1.0
+[Unreleased]: https://github.com/CK42BB/open-chat/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/CK42BB/open-chat/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/CK42BB/open-chat/releases/tag/v0.1.0
