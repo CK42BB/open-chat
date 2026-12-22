@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgraded nodemailer from 7 to 10.3, fixing several high- and moderate-severity advisories in outgoing email handling.
 - Upgraded fast-uri (via fastify), glob (via @fastify/static) and minimatch (via eslint) to patched versions.
+- Link previews now also block private and loopback addresses written in IPv6 forms that embed an IPv4 address (for example `::ffff:7f00:1`, NAT64 and 6to4), and treat anything that isn't a valid IP address as blocked.
+- The ZIP reader used by imports checks every size and offset against the file before reading, and never inflates an entry past its declared size, so a crafted archive can't exhaust memory.
+- Searching with an impossible date such as `on:2026-99-99` is treated as text instead of failing with a server error.
+- Added property-based fuzz tests (fast-check) for message, mention and search parsing, the link-preview address guard and the ZIP reader.
 
 ### Changed
 

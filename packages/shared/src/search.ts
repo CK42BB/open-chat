@@ -15,6 +15,13 @@ export interface SearchQuery {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A real calendar date in YYYY-MM-DD form (rejects 2026-02-30, 2026-99-99). */
+function isDate(val: string) {
+  if (!DATE_RE.test(val)) return false;
+  const d = new Date(val + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === val;
+}
+
 export function parseSearchQuery(raw: string): SearchQuery {
   const q: SearchQuery = {
     text: '',
@@ -44,15 +51,15 @@ export function parseSearchQuery(raw: string): SearchQuery {
         q.fromUsers.push(val.replace(/^@/, '').toLowerCase());
         break;
       case 'before':
-        if (DATE_RE.test(val)) q.before = val;
+        if (isDate(val)) q.before = val;
         else words.push(tok);
         break;
       case 'after':
-        if (DATE_RE.test(val)) q.after = val;
+        if (isDate(val)) q.after = val;
         else words.push(tok);
         break;
       case 'on':
-        if (DATE_RE.test(val)) {
+        if (isDate(val)) {
           q.after = val;
           const d = new Date(val + 'T00:00:00Z');
           d.setUTCDate(d.getUTCDate() + 1);

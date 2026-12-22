@@ -47,11 +47,14 @@ export function openZip(file: string): ZipReader {
     const cdOffset = tail.readUInt32LE(eocd + 16);
     if (count === 0xffff || cdOffset === 0xffffffff)
       throw new Error('ZIP64 archives are not supported; unzip it and import the folder instead');
+    // Sizes and offsets come from the file itself: check them before allocating anything.
+    if (cdOffset + cdSize > size - tailLen + eocd) throw new Error('Corrupt ZIP central directory');
     const cd = readAt(fd, cdOffset, cdSize);
     let p = 0;
     const entries: ZipEntry[] = [];
     for (let n = 0; n < count; n++) {
-      if (cd.readUInt32LE(p) !== 0x02014b50) throw new Error('Corrupt ZIP central directory');
+      if (p + 46 > cd.length || cd.readUInt32LE(p) !== 0x02014b50)
+        throw new Error('Corrupt ZIP central directory');
       const flags = cd.readUInt16LE(p + 8);
       const method = cd.readUInt16LE(p + 10);
       const compSize = cd.readUInt32LE(p + 20);
@@ -61,6 +64,8 @@ export function openZip(file: string): ZipReader {
       const commentLen = cd.readUInt16LE(p + 32);
       const localOff = cd.readUInt32LE(p + 42);
       // Bit 11 = UTF-8 names. Older tools use CP437, which matches UTF-8 for ASCII names.
+      if (p + 46 + nameLen > cd.length || localOff + 30 + compSize > size)
+        throw new Error('Corrupt ZIP central directory');
       const name = cd
         .subarray(p + 46, p + 46 + nameLen)
         .toString(flags & 0x800 ? 'utf8' : 'latin1');
@@ -73,9 +78,20 @@ export function openZip(file: string): ZipReader {
           const head = readAt(fd, localOff, 30);
           if (head.readUInt32LE(0) !== 0x04034b50) throw new Error('Corrupt ZIP entry');
           const start = localOff + 30 + head.readUInt16LE(26) + head.readUInt16LE(28);
+          if (start + compSize > size) throw new Error('Corrupt ZIP entry');
           const data = readAt(fd, start, compSize);
-          if (method === 0) return data;
-          if (method === 8) return inflateRawSync(data);
+          if (method === 0) {
+            if (data.length !== rawSize) throw new Error('Corrupt ZIP entry');
+            return data;
+          }
+          // Never inflate past the declared size, so a small entry cannot expand without limit.
+          if (method === 8) {
+            try {
+              return inflateRawSync(data, { maxOutputLength: Math.max(rawSize, 1) });
+            } catch {
+              throw new Error('Corrupt ZIP entry');
+            }
+          }
           throw new Error(`Unsupported ZIP compression method ${method}`);
         },
       });

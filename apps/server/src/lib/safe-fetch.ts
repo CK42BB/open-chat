@@ -6,33 +6,72 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 
-export function isPrivateAddress(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number) as [number, number];
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      a >= 224 ||
-      (a === 192 && b === 0) ||
-      (a === 198 && (b === 18 || b === 19))
-    );
-  }
-  const v = ip.toLowerCase();
-  if (v === '::' || v === '::1') return true;
-  if (v.startsWith('::ffff:')) return isPrivateAddress(v.slice(7));
+function isPrivateV4(ip: string): boolean {
+  const [a, b] = ip.split('.').map(Number) as [number, number];
   return (
-    v.startsWith('fc') ||
-    v.startsWith('fd') ||
-    v.startsWith('fe8') ||
-    v.startsWith('fe9') ||
-    v.startsWith('fea') ||
-    v.startsWith('feb') ||
-    v.startsWith('ff')
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    a >= 224 ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19))
+  );
+}
+
+/** Expand an IPv6 address to its eight 16-bit groups, or null if it is not one. */
+function ipv6Groups(ip: string): number[] | null {
+  let v = ip.toLowerCase();
+  const zone = v.indexOf('%');
+  if (zone >= 0) v = v.slice(0, zone);
+  if (!net.isIPv6(v)) return null;
+  // A trailing dotted IPv4 part stands for the last two groups.
+  const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(v);
+  if (dotted) {
+    const [a, b, c, d] = dotted[1]!.split('.').map(Number) as [number, number, number, number];
+    v =
+      v.slice(0, dotted.index) +
+      (((a << 8) | b) >>> 0).toString(16) +
+      ':' +
+      ((c << 8) | d).toString(16);
+  }
+  const [head, tail] = v.includes('::') ? v.split('::') : [v, undefined];
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const fill = tail === undefined ? [] : Array(8 - h.length - t.length).fill('0');
+  const groups = [...h, ...fill, ...t].map((g) => parseInt(g, 16));
+  return groups.length === 8 ? groups : null;
+}
+
+/**
+ * True for addresses a server-side fetch must never reach: loopback, private, link-local,
+ * shared, multicast and reserved ranges, in IPv4 or IPv6 form, including IPv6 forms that
+ * embed an IPv4 address (mapped, compatible, NAT64 and 6to4). Anything that is not a valid
+ * IP address is treated as private.
+ */
+export function isPrivateAddress(ip: string): boolean {
+  if (net.isIPv4(ip)) return isPrivateV4(ip);
+  const g = ipv6Groups(ip);
+  if (!g) return true;
+  const v4 = (hi: number, lo: number) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+  const zeros = (n: number) => g.slice(0, n).every((x) => x === 0);
+  if (zeros(8)) return true; // ::
+  if (zeros(7) && g[7] === 1) return true; // ::1
+  // ::ffff:a.b.c.d (mapped), ::a.b.c.d (compatible), 64:ff9b::a.b.c.d (NAT64)
+  if (zeros(5) && (g[5] === 0xffff || g[5] === 0)) return isPrivateV4(v4(g[6]!, g[7]!));
+  if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0))
+    return isPrivateV4(v4(g[6]!, g[7]!));
+  if (g[0] === 0x2002) return isPrivateV4(v4(g[1]!, g[2]!)); // 6to4
+  const first = g[0]!;
+  return (
+    (first & 0xfe00) === 0xfc00 || // fc00::/7 unique local
+    (first & 0xffc0) === 0xfe80 || // fe80::/10 link-local
+    (first & 0xffc0) === 0xfec0 || // fec0::/10 site-local (deprecated)
+    (first & 0xff00) === 0xff00 || // ff00::/8 multicast
+    zeros(5) // other ::/80 reserved forms
   );
 }
 
