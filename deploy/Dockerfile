@@ -3,7 +3,7 @@
 # Build from the repository root:  docker build -f deploy/Dockerfile -t ochat .
 
 # ---- Build stage ---------------------------------------------------------
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS build
 # Toolchain for native modules (better-sqlite3) when no prebuilt binary matches.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
@@ -27,7 +27,7 @@ RUN pnpm --filter @opensuite/chat-server deploy --prod --legacy /out \
  && cp -r apps/web/dist /out/web/dist
 
 # ---- Runtime stage -------------------------------------------------------
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS runtime
 LABEL org.opencontainers.image.title="OpenChat" \
       org.opencontainers.image.description="Self-hosted, open-source team chat for small organizations" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
