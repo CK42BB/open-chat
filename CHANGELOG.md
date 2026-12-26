@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
+### Security
+
+- Rebuilt on the latest Node 22 base image, with current operating-system patches.
+- Updated production dependencies: fastify 5.12.10, @fastify/cookie 11.1.6, @fastify/rate-limit 11.3.1, nodemailer 10.6.10, DOMPurify 3.5.2, marked 18.4.4, kysely 0.29.10, React Router 7.18.8 and the AWS S3 client.
+
 ## [0.2.0] - 2026-12-22
 
 ### Changed
@@ -66,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - End-to-end tests (Playwright): setup, invites, realtime messaging, threads, unread badges, search and a two-person call.
 - Open-source governance: AGPL-3.0 license, NOTICE, Code of Conduct, contributing guide with DCO, security policy, CI with license allowlist, CodeQL and OpenSSF Scorecard.
 
-[Unreleased]: https://github.com/CK42BB/open-chat/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/CK42BB/open-chat/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/CK42BB/open-chat/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/CK42BB/open-chat/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/CK42BB/open-chat/releases/tag/v0.1.0
