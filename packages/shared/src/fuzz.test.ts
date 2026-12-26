@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Property-based fuzz tests for the parsers that read untrusted message and search text.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { extractUrls, matchesKeyword, parseMentions, stripCode } from './mentions.js';
 import { parseSearchQuery } from './search.js';
