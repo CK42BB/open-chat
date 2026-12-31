@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Upgraded ws to 8.23.4 (via @fastify/websocket), fixing four high-severity denial-of-service advisories in WebSocket frame parsing and decompression.
+- Pinned glob to 15.0.14 or later (via @fastify/static), fixing ignore-pattern bypass advisories, and minimatch to 11.0.25 or later (via eslint).
+
 ## [0.2.1] - 2026-12-26
 
 ### Security
